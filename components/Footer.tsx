@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Instagram } from 'lucide-react';
 
 interface FooterProps {
@@ -5,6 +6,10 @@ interface FooterProps {
 }
 
 export default function Footer({ onOpenWaitlist }: FooterProps) {
+  // Set after load: the page is prerendered, so the build year could be out of date
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => setYear(new Date().getFullYear()), []);
+
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -114,7 +119,7 @@ export default function Footer({ onOpenWaitlist }: FooterProps) {
             >
               <Instagram className="w-6 h-6" />
             </a>
-            <p className="text-gray-400 text-sm">&copy; {new Date().getFullYear()} TeamRally. All rights reserved.</p>
+            <p className="text-gray-400 text-sm">&copy; {year} TeamRally. All rights reserved.</p>
           </div>
         </div>
       </div>

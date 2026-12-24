@@ -70,7 +70,7 @@ src/test/       Vitest tests
 npm run build
 ```
 
-The generated site is written to `dist/`.
+The generated site is written to `dist/`. The build also prerenders the page into `dist/index.html`, so search engines and AI tools can read it without running JavaScript.
 
 ## Waitlist submissions
 
