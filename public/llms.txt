@@ -1,0 +1,42 @@
+# TeamRally
+
+> TeamRally is a community app for finding local sports games, players and teams. It has not launched yet; people can join the waitlist at https://www.teamrallyapp.com/.
+
+TeamRally connects people who love sports with players, teams and games near them, without juggling group chats or multiple apps. It is for all skill levels and covers sports such as basketball, soccer, volleyball, pickleball and running.
+
+This TeamRally is a sports community app. It is not the workplace event-planning tool of the same name.
+
+## Who it's for
+
+- Casual players looking for friendly games
+- Athletes seeking competitive matchups
+- Teams recruiting new members
+- Organizers hosting games and tournaments
+- Youth programs and community sports organizations
+
+## Planned features
+
+- Local Game Discovery: find pick-up games, leagues, tournaments and sports events nearby
+- Smart Player Matchmaking: connect with players by skill level, interests and availability
+- Team Finder: join local teams or recruit new members
+- Social Newsfeed: share updates and photos
+- Messaging: chat with other players
+- RallyMarket: buy, sell, trade or donate sports equipment
+
+## How it works
+
+1. Create a profile with your sports, skill level and availability
+2. Browse nearby games, teams and players
+3. Join a game or organize your own
+4. Chat, get updates and manage your schedule
+5. Play and build community
+
+## About
+
+TeamRally was founded by Kaley, a full-time ER nurse in Minnesota, to make it easier for people to find others who want to play. It also aims to give back by supporting youth sports.
+
+## Links
+
+- [Website and waitlist](https://www.teamrallyapp.com/): learn more and sign up for launch updates
+- [Instagram](https://www.instagram.com/teamrally.app): news and updates
+- [Email](mailto:contact@teamrallyapp.com): questions, feedback and partnerships
