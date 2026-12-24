@@ -1,50 +1,104 @@
-# TeamRally
+# TeamRally Website
 
-Marketing website for TeamRally — a team collaboration tool. Built with React, TypeScript, and Tailwind CSS, backed by Supabase for waitlist and contact form submissions.
+The marketing and waitlist website for TeamRally, a community platform for finding local sports players, teams, games, and events.
 
-## Tech Stack
+The site is built with React, TypeScript, Vite, Tailwind CSS, Supabase, and Formspree.
 
-- **React 18** + **TypeScript**
-- **Vite** — build tool and dev server
-- **Tailwind CSS** — styling
-- **Supabase** — database for waitlist and contact forms
-- **Lucide React** — icons
+## Features
 
-## Getting Started
+- Responsive landing page
+- About, benefits, features, and how-it-works sections
+- Waitlist registration modal
+- Formspree waitlist submission
+- Beta tester interest collection
+- Supabase client integration
+- SEO metadata and structured data
+- Mobile-friendly navigation and scroll controls
+
+## Requirements
+
+- Node.js 18 or newer
+- npm
+
+## Setup
+
+1. Install dependencies:
 
 ```bash
 npm install
+```
+
+2. Create a `.env` file (you can copy `.env.example`):
+
+```dotenv
+VITE_SUPABASE_URL=your-supabase-url
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
+
+3. Start the development server:
+
+```bash
 npm run dev
 ```
 
-The dev server runs at `http://localhost:5173`.
+The Vite development URL is usually `http://localhost:5173`.
 
 ## Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start development server |
-| `npm run build` | Production build |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript type check |
-
-## Project Structure
-
-```
-TeamRallyWebsite/
-├── components/       # React components (Header, Hero, Features, etc.)
-├── lib/              # Supabase client config
-├── supabase/         # Database migrations
-├── assets/           # Static assets
-├── App.tsx           # Root component
-└── main.tsx          # Entry point
+```bash
+npm run dev       # Start the development server
+npm run build     # Create a production build
+npm run preview   # Preview the production build
+npm run lint      # Run ESLint
+npm run typecheck # Run TypeScript type checking
+npm test          # Run the test suite
 ```
 
-## Environment Variables
-
-Create a `.env` file at the project root with your Supabase credentials:
+## Project structure
 
 ```
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+components/     React page sections (Hero, About, Features, etc.)
+lib/            Supabase client
+assets/         Source images
+public/images/  Images served by the site
+src/test/       Vitest tests
 ```
+
+## Build
+
+```bash
+npm run build
+```
+
+The generated site is written to `dist/`.
+
+## Waitlist submissions
+
+Waitlist submissions are sent to Formspree from `components/Waitlist.tsx`.
+
+The form collects:
+
+- Name
+- Email address
+- State
+- Age
+- Hobbies and sports interests
+- Beta testing interest
+
+Replace the Formspree endpoint before deploying if you do not control the existing form.
+
+## Supabase configuration
+
+The application initializes a Supabase client in `lib/supabase.ts`.
+
+Both `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are required.
+
+## Deployment
+
+Deploy the contents of `dist/` to a static hosting provider. Configure environment variables in the hosting platform before building.
+
+Examples include Vercel, Netlify, Cloudflare Pages, and GitHub Pages.
+
+## License
+
+A license is not currently included.
