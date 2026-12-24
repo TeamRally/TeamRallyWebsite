@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Mail, ArrowRight, User, X, CheckCircle2 } from 'lucide-react';
+import { Mail, ArrowRight, User, X, CheckCircle2, ChevronDown } from 'lucide-react';
+import { states, districtAndTerritories, outsideUS } from '../lib/states';
 
 interface WaitlistProps {
   isOpen: boolean;
@@ -65,8 +66,8 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
       } else if (e.key === 'Tab') {
         // Keep keyboard focus inside the modal
         const items = Array.from(
-          modalRef.current?.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLTextAreaElement>(
-            'button, input, textarea'
+          modalRef.current?.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+            'button, input, select, textarea'
           ) ?? []
         ).filter((el) => !el.disabled && !(el instanceof HTMLInputElement && el.type === 'radio' && !el.checked));
         const first = items[0];
@@ -111,7 +112,7 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
           email: formData.email,
           firstName: formData.firstName.trim(),
           lastName: formData.lastName.trim(),
-          state: formData.state.trim(),
+          state: formData.state,
           age: formData.age,
           hobbiesSports: formData.hobbiesSports.trim(),
           betaTester: formData.betaTester ? 'Yes' : 'No',
@@ -256,15 +257,28 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <input
-              type="text"
-              required
-              aria-label="State of residence"
-              value={formData.state}
-              onChange={(e) => handleChange({ state: e.target.value })}
-              placeholder="State of Residence"
-              className="w-full px-4 py-4 rounded-xl border-2 border-transparent focus:border-white focus:ring-2 focus:ring-white/50 transition-all outline-none text-gray-900 placeholder:text-gray-400"
-            />
+            <div className="relative">
+              <select
+                required
+                aria-label="State of residence"
+                autoComplete="address-level1"
+                value={formData.state}
+                onChange={(e) => handleChange({ state: e.target.value })}
+                className={`w-full pl-4 pr-12 py-4 rounded-xl border-2 border-transparent focus:border-white focus:ring-2 focus:ring-white/50 transition-all outline-none appearance-none bg-white ${formData.state ? 'text-gray-900' : 'text-gray-400'}`}
+              >
+                <option value="" disabled>State of Residence</option>
+                <optgroup label="States" className="text-gray-900">
+                  {states.map((name) => <option key={name}>{name}</option>)}
+                </optgroup>
+                <optgroup label="DC and territories" className="text-gray-900">
+                  {districtAndTerritories.map((name) => <option key={name}>{name}</option>)}
+                </optgroup>
+                <optgroup label="Other" className="text-gray-900">
+                  <option>{outsideUS}</option>
+                </optgroup>
+              </select>
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={20} aria-hidden="true" />
+            </div>
 
             <input
               type="number"

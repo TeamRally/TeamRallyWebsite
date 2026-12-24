@@ -157,4 +157,23 @@ describe('Waitlist', () => {
     expect(await screen.findByText('Thanks for joining the waitlist, Mary Ann!')).toBeInTheDocument();
     expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toMatchObject({ firstName: 'Mary Ann', lastName: 'Mary Ann' });
   });
+
+  it('only accepts a state from the list', async () => {
+    const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: true } as Response);
+
+    render(<Waitlist isOpen={true} onClose={mockOnClose} />);
+    const state = screen.getByRole<HTMLSelectElement>('combobox', { name: 'State of residence' });
+    const names = Array.from(state.options).map((option) => option.value).filter(Boolean);
+    // 50 states, DC, 5 territories and "Outside the US"
+    expect(new Set(names).size).toBe(57);
+    expect(names).toHaveLength(57);
+
+    expect(state.checkValidity()).toBe(false);
+    fireEvent.change(state, { target: { value: 'Minnesota' } });
+    expect(state.checkValidity()).toBe(true);
+
+    fireEvent.submit(state.closest('form')!);
+    await screen.findByText("You're on the list!");
+    expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toMatchObject({ state: 'Minnesota' });
+  });
 });
