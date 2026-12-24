@@ -5,6 +5,7 @@ import About from './components/About';
 import Features from './components/Features';
 import Benefits from './components/Benefits';
 import HowItWorks from './components/HowItWorks';
+import Faq from './components/Faq';
 import CallToAction from './components/CallToAction';
 import Waitlist from './components/Waitlist';
 import Contact from './components/Contact';
@@ -23,6 +24,7 @@ function App() {
         <Features />
         <Benefits />
         <HowItWorks />
+        <Faq />
         <CallToAction onOpenWaitlist={() => setIsWaitlistOpen(true)} />
         <Contact />
       </main>
