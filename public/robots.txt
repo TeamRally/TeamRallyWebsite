@@ -3,4 +3,4 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://teamrally.com/sitemap.xml
+Sitemap: https://www.teamrallyapp.com/sitemap.xml
