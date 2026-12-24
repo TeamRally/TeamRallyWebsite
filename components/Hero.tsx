@@ -40,7 +40,8 @@ export default function Hero({ onOpenWaitlist }: HeroProps) {
               <img
                 src="/images/hero-1200.jpg"
                 alt="TeamRally App Preview"
-                fetchpriority="high"
+                // React 18 only accepts the lowercase attribute, which its types don't include
+                {...{ fetchpriority: 'high' }}
                 className="max-w-full h-auto mix-blend-multiply"
               />
             </picture>
