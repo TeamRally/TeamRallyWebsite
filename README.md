@@ -2,7 +2,7 @@
 
 The marketing and waitlist website for TeamRally, a community platform for finding local sports players, teams, games, and events.
 
-The site is built with React, TypeScript, Vite, Tailwind CSS, Supabase, and Formspree.
+The site is built with React, TypeScript, Vite, Tailwind CSS, and Formspree.
 
 ## Features
 
@@ -11,7 +11,6 @@ The site is built with React, TypeScript, Vite, Tailwind CSS, Supabase, and Form
 - Waitlist registration modal
 - Formspree waitlist submission
 - Beta tester interest collection
-- Supabase client integration
 - SEO metadata and structured data
 - Mobile-friendly navigation and scroll controls
 
@@ -28,14 +27,7 @@ The site is built with React, TypeScript, Vite, Tailwind CSS, Supabase, and Form
 npm install
 ```
 
-2. Create a `.env` file (you can copy `.env.example`):
-
-```dotenv
-VITE_SUPABASE_URL=your-supabase-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-```
-
-3. Start the development server:
+2. Start the development server:
 
 ```bash
 npm run dev
@@ -58,7 +50,6 @@ npm test          # Run the test suite
 
 ```
 components/     React page sections (Hero, About, Features, etc.)
-lib/            Supabase client
 assets/         Source images
 public/images/  Images served by the site
 src/test/       Vitest tests
@@ -87,15 +78,9 @@ The form collects:
 
 Replace the Formspree endpoint before deploying if you do not control the existing form.
 
-## Supabase configuration
-
-The application initializes a Supabase client in `lib/supabase.ts`.
-
-Both `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are required.
-
 ## Deployment
 
-Deploy the contents of `dist/` to a static hosting provider. Configure environment variables in the hosting platform before building.
+Deploy the contents of `dist/` to a static hosting provider.
 
 Examples include Vercel, Netlify, Cloudflare Pages, and GitHub Pages.
 
