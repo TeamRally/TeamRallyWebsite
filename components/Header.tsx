@@ -1,5 +1,6 @@
 import { Menu, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
+import { focusSection } from '../lib/focusSection';
 
 interface HeaderProps {
   onOpenWaitlist: () => void;
@@ -84,9 +85,9 @@ export default function Header({ onOpenWaitlist }: HeaderProps) {
       const offsetPosition = elementPosition + window.pageYOffset - offset;
 
       window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
+        top: offsetPosition
       });
+      focusSection(element);
       setIsMenuOpen(false);
     }
   };
