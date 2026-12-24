@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { focusSection } from '../lib/focusSection';
 
 export default function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);
@@ -14,10 +15,10 @@ export default function ScrollToTop() {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    window.scrollTo({ top: 0 });
+    // This button disappears at the top of the page, so move focus somewhere that stays
+    const home = document.getElementById('home');
+    if (home) focusSection(home);
   };
 
   return (

@@ -1,4 +1,5 @@
 import { Instagram } from 'lucide-react';
+import { focusSection } from '../lib/focusSection';
 
 interface FooterProps {
   onOpenWaitlist: () => void;
@@ -13,9 +14,9 @@ export default function Footer({ onOpenWaitlist }: FooterProps) {
       const offsetPosition = elementPosition + window.pageYOffset - offset;
 
       window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
+        top: offsetPosition
       });
+      focusSection(element);
     }
   };
 

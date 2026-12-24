@@ -16,8 +16,14 @@ function App() {
 
   return (
     <div className="min-h-screen bg-white">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-[#C2274B] focus:font-semibold focus:rounded-lg focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <Header onOpenWaitlist={() => setIsWaitlistOpen(true)} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero onOpenWaitlist={() => setIsWaitlistOpen(true)} />
         <About />
         <Features />

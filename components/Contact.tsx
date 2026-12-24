@@ -121,7 +121,7 @@ export default function Contact() {
           </div>
 
           {submitStatus === 'success' && (
-            <div className="mb-6 p-4 bg-green-50 border-2 border-green-200 rounded-xl text-green-700 animate-in slide-in-from-top-2 duration-300">
+            <div role="alert" className="mb-6 p-4 bg-green-50 border-2 border-green-200 rounded-xl text-green-700 animate-in slide-in-from-top-2 duration-300">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={20} />
                 <div>
@@ -133,7 +133,7 @@ export default function Contact() {
           )}
 
           {submitStatus === 'error' && (
-            <div className="mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-xl text-red-700 animate-in slide-in-from-top-2 duration-300">
+            <div role="alert" className="mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-xl text-red-700 animate-in slide-in-from-top-2 duration-300">
               <p className="font-semibold">Something went wrong</p>
               <p className="text-sm text-red-600">Please check your information and try again.</p>
             </div>

@@ -3,8 +3,16 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  /* Applies to scrolling from code too, as long as it doesn't set its own behavior */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Focused from code or the skip link, not by tabbing, so it doesn't need a focus ring */
+  [tabindex='-1']:focus {
+    outline: none;
   }
 
   body {
