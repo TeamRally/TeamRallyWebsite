@@ -63,6 +63,35 @@ describe('Header', () => {
     expect(hamburger).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('closes mobile menu when the window becomes desktop width', () => {
+    render(<Header onOpenWaitlist={mockOnOpenWaitlist} />);
+    const hamburger = screen.getByRole('button', { name: 'Toggle navigation menu' });
+    const originalWidth = window.innerWidth;
+    try {
+      window.innerWidth = 667;
+      fireEvent.click(hamburger);
+      fireEvent(window, new Event('resize'));
+      expect(hamburger).toHaveAttribute('aria-expanded', 'true');
+
+      window.innerWidth = 1024;
+      fireEvent(window, new Event('resize'));
+      expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      window.innerWidth = originalWidth;
+    }
+  });
+
+  it('moves focus to the hamburger before opening the waitlist from the mobile menu', () => {
+    let focusedOnOpen: Element | null = null;
+    render(<Header onOpenWaitlist={() => { focusedOnOpen = document.activeElement; }} />);
+    const hamburger = screen.getByRole('button', { name: 'Toggle navigation menu' });
+    fireEvent.click(hamburger);
+    const menuButton = screen.getAllByRole('button', { name: 'Join the Waitlist' })[1];
+    menuButton.focus();
+    fireEvent.click(menuButton);
+    expect(focusedOnOpen).toBe(hamburger);
+  });
+
   it('closes mobile menu when clicking outside the nav', () => {
     render(<Header onOpenWaitlist={mockOnOpenWaitlist} />);
     const hamburger = screen.getByRole('button', { name: 'Toggle navigation menu' });

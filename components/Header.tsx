@@ -64,6 +64,18 @@ export default function Header({ onOpenWaitlist }: HeaderProps) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isMenuOpen]);
 
+  // The menu is hidden from Tailwind's md breakpoint up, so close it when the window gets that
+  // wide. Otherwise it would keep capturing the arrow keys while out of sight.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setIsMenuOpen(false);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isMenuOpen]);
+
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -80,6 +92,9 @@ export default function Header({ onOpenWaitlist }: HeaderProps) {
   };
 
   const handleWaitlistClick = () => {
+    // The clicked button disappears with the menu, so move focus to one that stays. The
+    // waitlist form returns focus there when it closes.
+    if (isMenuOpen) hamburgerRef.current?.focus();
     onOpenWaitlist();
     setIsMenuOpen(false);
   };
@@ -140,7 +155,7 @@ export default function Header({ onOpenWaitlist }: HeaderProps) {
         </div>
 
         {isMenuOpen && (
-          <div ref={mobileMenuRef} className="md:hidden py-4 border-t border-gray-200 bg-white animate-in slide-in-from-top-2 duration-200">
+          <div ref={mobileMenuRef} className="md:hidden max-h-[calc(100vh-4rem)] supports-[height:100dvh]:max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain py-4 border-t border-gray-200 bg-white animate-in slide-in-from-top-2 duration-200">
             <div className="flex flex-col space-y-3">
               <button onClick={() => scrollToSection('home')} className="text-left text-gray-700 hover:text-[#C2274B] hover:bg-red-50 transition-all py-3 px-4 rounded-lg">
                 Home
