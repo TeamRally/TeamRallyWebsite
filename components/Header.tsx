@@ -8,6 +8,7 @@ interface HeaderProps {
 export default function Header({ onOpenWaitlist }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
 
@@ -21,8 +22,9 @@ export default function Header({ onOpenWaitlist }: HeaderProps) {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (isMenuOpen && !target.closest('nav')) {
+      // Use the event's original path: opening the menu swaps the hamburger icon, so the
+      // tapped element may already be detached from the nav by the time this runs.
+      if (isMenuOpen && navRef.current && !event.composedPath().includes(navRef.current)) {
         setIsMenuOpen(false);
       }
     };
@@ -88,7 +90,7 @@ export default function Header({ onOpenWaitlist }: HeaderProps) {
         ? 'bg-white shadow-md'
         : 'bg-white/95 backdrop-blur-sm border-b border-gray-200'
     }`}>
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav ref={navRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-3">
             <img

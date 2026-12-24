@@ -46,4 +46,28 @@ describe('Header', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(hamburger).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('stays open when the clicked element is removed from the nav mid-click', () => {
+    const { container } = render(<Header onOpenWaitlist={mockOnOpenWaitlist} />);
+    const hamburger = screen.getByRole('button', { name: 'Toggle navigation menu' });
+    fireEvent.click(hamburger);
+
+    // In a real browser, tapping the hamburger swaps its icon before the click reaches
+    // the document listener. Recreate that by detaching the target while it bubbles.
+    const icon = document.createElement('span');
+    container.querySelector('nav')!.appendChild(icon);
+    container.addEventListener('click', () => icon.remove(), { once: true });
+    fireEvent.click(icon);
+
+    expect(icon.isConnected).toBe(false);
+    expect(hamburger).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('closes mobile menu when clicking outside the nav', () => {
+    render(<Header onOpenWaitlist={mockOnOpenWaitlist} />);
+    const hamburger = screen.getByRole('button', { name: 'Toggle navigation menu' });
+    fireEvent.click(hamburger);
+    fireEvent.click(document.body);
+    expect(hamburger).toHaveAttribute('aria-expanded', 'false');
+  });
 });
