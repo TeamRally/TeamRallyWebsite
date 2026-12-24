@@ -35,7 +35,7 @@ export default function Hero({ onOpenWaitlist }: HeroProps) {
             <picture>
               <source
                 srcSet="/images/hero-400.jpg 400w, /images/hero-800.jpg 800w, /images/hero-1200.jpg 1200w"
-                sizes="(max-width: 640px) 400px, (max-width: 1024px) 800px, 1200px"
+                sizes="(max-width: 928px) calc(100vw - 2rem), 896px"
               />
               <img
                 src="/images/hero-1200.jpg"
