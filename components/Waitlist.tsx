@@ -6,16 +6,18 @@ interface WaitlistProps {
   onClose: () => void;
 }
 
+const emptyForm = {
+  email: '',
+  firstName: '',
+  lastName: '',
+  state: '',
+  age: '',
+  hobbiesSports: '',
+  betaTester: false
+};
+
 export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
-  const [formData, setFormData] = useState({
-    email: '',
-    firstName: '',
-    lastName: '',
-    state: '',
-    age: '',
-    hobbiesSports: '',
-    betaTester: false
-  });
+  const [formData, setFormData] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const modalRef = useRef<HTMLDivElement>(null);
@@ -38,14 +40,44 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
     };
   }, [isOpen]);
 
+  // Return focus to whatever opened the modal once it closes
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && submitStatus !== 'success') {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    return () => opener?.focus();
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && submitStatus !== 'success') {
         onClose();
+      } else if (e.key === 'Tab') {
+        // Keep keyboard focus inside the modal
+        const items = Array.from(
+          modalRef.current?.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLTextAreaElement>(
+            'button, input, textarea'
+          ) ?? []
+        ).filter((el) => !el.disabled && !(el instanceof HTMLInputElement && el.type === 'radio' && !el.checked));
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement;
+
+        if (!first || !modalRef.current?.contains(active)) {
+          e.preventDefault();
+          first?.focus();
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose, submitStatus]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -74,19 +106,12 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
       if (!response.ok) throw new Error('Form submission failed');
 
       setSubmitStatus('success');
-      setFormData({
-        email: '',
-        firstName: '',
-        lastName: '',
-        state: '',
-        age: '',
-        hobbiesSports: '',
-        betaTester: false
-      });
 
+      // Reset only once the modal closes: the success message uses the first name.
       setTimeout(() => {
         onClose();
-        setTimeout(() => setSubmitStatus('idle'), 300);
+        setSubmitStatus('idle');
+        setFormData(emptyForm);
       }, 2500);
     } catch (error) {
       console.error('Error submitting form:', error);
@@ -109,7 +134,7 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200" />
         <div className="relative bg-white rounded-3xl p-12 max-w-md w-full shadow-2xl animate-in fade-in zoom-in duration-300">
-          <div className="text-center">
+          <div className="text-center" role="alert">
             <div className="mx-auto w-20 h-20 bg-gradient-to-br from-[#C2274B] to-[#DC2626] rounded-full flex items-center justify-center mb-6 animate-in zoom-in duration-500">
               <CheckCircle2 size={40} className="text-white" />
             </div>
@@ -138,6 +163,9 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
 
       <div
         ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="waitlist-title"
         className="relative bg-gradient-to-br from-[#C2274B] via-[#DC2626] to-red-600 rounded-3xl p-8 md:p-12 max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-in zoom-in slide-in-from-bottom-4 duration-300"
         onClick={(e) => e.stopPropagation()}
       >
@@ -149,8 +177,8 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
           <X size={24} />
         </button>
 
-        <div className="text-center mb-8">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+        <div className="text-center mb-8 pt-8 md:pt-0">
+          <h2 id="waitlist-title" className="text-4xl md:text-5xl font-bold text-white mb-4">
             Join the Waitlist
           </h2>
           <p className="text-lg text-white/90">
@@ -228,6 +256,7 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
           <div className="mb-6">
             <textarea
               required
+              aria-label="Hobbies and sports"
               value={formData.hobbiesSports}
               onChange={(e) => handleChange({ hobbiesSports: e.target.value })}
               placeholder="What hobbies and sports are you most passionate about? No interest is too small—list them all so we can help you connect with the right players and games!"
@@ -245,10 +274,10 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
                   name="betaTester"
                   id="betaTesterYes"
                   checked={formData.betaTester === true}
-                  onChange={() => setFormData({ ...formData, betaTester: true })}
+                  onChange={() => handleChange({ betaTester: true })}
                   className="peer sr-only"
                 />
-                <div className="px-6 py-3 bg-white/10 border-2 border-white/30 rounded-xl text-center text-white font-medium transition-all peer-checked:bg-white peer-checked:text-[#C2274B] peer-checked:border-white hover:bg-white/20">
+                <div className="px-6 py-3 bg-white/10 border-2 border-white/30 rounded-xl text-center text-white font-medium transition-all peer-checked:bg-white peer-checked:text-[#C2274B] peer-checked:border-white peer-focus-visible:ring-4 peer-focus-visible:ring-white/60 hover:bg-white/20">
                   Yes, I'm interested!
                 </div>
               </label>
@@ -258,10 +287,10 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
                   name="betaTester"
                   id="betaTesterNo"
                   checked={formData.betaTester === false}
-                  onChange={() => setFormData({ ...formData, betaTester: false })}
+                  onChange={() => handleChange({ betaTester: false })}
                   className="peer sr-only"
                 />
-                <div className="px-6 py-3 bg-white/10 border-2 border-white/30 rounded-xl text-center text-white font-medium transition-all peer-checked:bg-white peer-checked:text-[#C2274B] peer-checked:border-white hover:bg-white/20">
+                <div className="px-6 py-3 bg-white/10 border-2 border-white/30 rounded-xl text-center text-white font-medium transition-all peer-checked:bg-white peer-checked:text-[#C2274B] peer-checked:border-white peer-focus-visible:ring-4 peer-focus-visible:ring-white/60 hover:bg-white/20">
                   No, thanks
                 </div>
               </label>
@@ -290,7 +319,7 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
           </button>
 
           {submitStatus === 'error' && (
-            <div className="mt-4 p-4 bg-red-500/30 backdrop-blur-sm border-2 border-red-200/50 rounded-xl text-white animate-in slide-in-from-top-2 duration-300">
+            <div role="alert" className="mt-4 p-4 bg-red-500/30 backdrop-blur-sm border-2 border-red-200/50 rounded-xl text-white animate-in slide-in-from-top-2 duration-300">
               <p className="font-semibold">Something went wrong</p>
               <p className="text-sm text-white/90 mt-1">Please check your information and try again.</p>
             </div>

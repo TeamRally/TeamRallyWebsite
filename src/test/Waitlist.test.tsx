@@ -57,4 +57,38 @@ describe('Waitlist', () => {
       expect(screen.getByText("You're on the list!")).toBeInTheDocument();
     });
   });
+
+  it('greets the user by first name after a successful submission', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: true } as Response);
+
+    render(<Waitlist isOpen={true} onClose={mockOnClose} />);
+    fireEvent.change(screen.getByLabelText('First Name'), { target: { value: 'Sam' } });
+    fireEvent.submit(screen.getByLabelText('First Name').closest('form')!);
+
+    expect(await screen.findByText('Thanks for joining the waitlist, Sam!')).toBeInTheDocument();
+  });
+
+  it('is a labelled dialog that keeps Tab focus inside', () => {
+    render(<Waitlist isOpen={true} onClose={mockOnClose} />);
+    expect(screen.getByRole('dialog', { name: 'Join the Waitlist' })).toBeInTheDocument();
+
+    const close = screen.getByRole('button', { name: 'Close' });
+    const submit = screen.getByRole('button', { name: 'Join the Waitlist' });
+    submit.focus();
+    fireEvent.keyDown(submit, { key: 'Tab' });
+    expect(close).toHaveFocus();
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
+    expect(submit).toHaveFocus();
+  });
+
+  it('returns focus to the opener when closed', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    const { rerender } = render(<Waitlist isOpen={true} onClose={mockOnClose} />);
+    screen.getByLabelText('First Name').focus();
+    rerender(<Waitlist isOpen={false} onClose={mockOnClose} />);
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
 });
