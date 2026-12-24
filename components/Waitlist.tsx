@@ -16,10 +16,19 @@ const emptyForm = {
   betaTester: false
 };
 
+const SUBMIT_TIMEOUT_MS = 15000;
+
+const errorMessages = {
+  details: 'Please check your information and try again.',
+  connection: "We couldn't reach the server. Check your internet connection and try again.",
+  server: "This one's on us. Please try again in a few minutes."
+};
+
 export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
   const [formData, setFormData] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [errorKind, setErrorKind] = useState<keyof typeof errorMessages>('server');
   const modalRef = useRef<HTMLDivElement>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
 
@@ -51,7 +60,7 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && submitStatus !== 'success') {
+      if (e.key === 'Escape' && submitStatus !== 'success' && !isSubmitting) {
         onClose();
       } else if (e.key === 'Tab') {
         // Keep keyboard focus inside the modal
@@ -78,32 +87,42 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, submitStatus]);
+  }, [isOpen, onClose, submitStatus, isSubmitting]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
+    // The form can't be closed while sending, so that the result is always seen. The timeout
+    // keeps a stalled connection from holding it open.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
+    let failure: keyof typeof errorMessages = 'connection';
+
     try {
       const response = await fetch('https://formspree.io/f/mdkqvwnd', {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           email: formData.email,
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          state: formData.state,
+          firstName: formData.firstName.trim(),
+          lastName: formData.lastName.trim(),
+          state: formData.state.trim(),
           age: formData.age,
-          hobbiesSports: formData.hobbiesSports,
+          hobbiesSports: formData.hobbiesSports.trim(),
           betaTester: formData.betaTester ? 'Yes' : 'No',
           formType: 'Waitlist'
         }),
       });
 
-      if (!response.ok) throw new Error('Form submission failed');
+      if (!response.ok) {
+        failure = response.status === 400 || response.status === 422 ? 'details' : 'server';
+        throw new Error(`Form submission failed (${response.status})`);
+      }
 
       setSubmitStatus('success');
 
@@ -115,14 +134,16 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
       }, 2500);
     } catch (error) {
       console.error('Error submitting form:', error);
+      setErrorKind(failure);
       setSubmitStatus('error');
     } finally {
+      clearTimeout(timeout);
       setIsSubmitting(false);
     }
   };
 
   const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget && submitStatus !== 'success') {
+    if (e.target === e.currentTarget && submitStatus !== 'success' && !isSubmitting) {
       onClose();
     }
   };
@@ -140,7 +161,7 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
             </div>
             <h3 className="text-3xl font-bold text-gray-900 mb-4">You're on the list!</h3>
             <p className="text-lg text-gray-600 mb-2">
-              Thanks for joining the waitlist, {formData.firstName || 'friend'}!
+              Thanks for joining the waitlist, {formData.firstName.trim() || 'friend'}!
             </p>
             <p className="text-gray-500">
               We'll notify you as soon as TeamRally launches in your area.
@@ -171,7 +192,8 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
       >
         <button
           onClick={onClose}
-          className="absolute top-6 right-6 text-white/70 hover:text-white hover:bg-white/10 rounded-full p-2 transition-all duration-200"
+          disabled={isSubmitting}
+          className="absolute top-6 right-6 text-white/70 hover:text-white hover:bg-white/10 rounded-full p-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Close"
         >
           <X size={24} />
@@ -194,6 +216,8 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
                 ref={firstInputRef}
                 type="text"
                 required
+                pattern=".*\S.*"
+                title="Enter your first name"
                 aria-label="First Name"
                 value={formData.firstName}
                 onChange={(e) => handleChange({ firstName: e.target.value })}
@@ -207,6 +231,8 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
               <input
                 type="text"
                 required
+                pattern=".*\S.*"
+                title="Enter your last name"
                 aria-label="Last Name"
                 value={formData.lastName}
                 onChange={(e) => handleChange({ lastName: e.target.value })}
@@ -321,7 +347,7 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
           {submitStatus === 'error' && (
             <div role="alert" className="mt-4 p-4 bg-red-500/30 backdrop-blur-sm border-2 border-red-200/50 rounded-xl text-white animate-in slide-in-from-top-2 duration-300">
               <p className="font-semibold">Something went wrong</p>
-              <p className="text-sm text-white/90 mt-1">Please check your information and try again.</p>
+              <p className="text-sm text-white/90 mt-1">{errorMessages[errorKind]}</p>
             </div>
           )}
         </form>
