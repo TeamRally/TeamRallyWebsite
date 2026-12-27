@@ -118,6 +118,15 @@ export default function Footer({ onOpenWaitlist }: FooterProps) {
             >
               <Instagram className="w-6 h-6" />
             </a>
+            <div className="flex flex-wrap justify-center gap-4 text-sm">
+              <a href="/terms/" className="text-gray-400 hover:text-[#DC2626] transition-colors">
+                Terms of use
+              </a>
+              <span className="text-gray-600">|</span>
+              <a href="/privacy/" className="text-gray-400 hover:text-[#DC2626] transition-colors">
+                Privacy policy
+              </a>
+            </div>
             <p className="text-gray-400 text-sm">&copy; {new Date().getFullYear()} TeamRally. All rights reserved.</p>
           </div>
         </div>

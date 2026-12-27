@@ -51,6 +51,10 @@ Vite prints the local development URL after startup (typically `http://localhost
 | `npm run lint` | Run ESLint. |
 | `npm run typecheck` | Run the TypeScript check for the app. |
 
+## Terms of use and privacy policy
+
+The text is in `legal/`, and shows at `/terms/` and `/privacy/`. The app has the same text in `assets/legal/`, so change both together. Have a lawyer check it before the app is released.
+
 ## Forms and configuration
 
 The waitlist form collects a name, email, state, age, sports and hobby interests, and beta-testing interest. The contact form collects a name, email, and message. Both forms currently submit to Formspree from `components/Waitlist.tsx` and `components/Contact.tsx`.
