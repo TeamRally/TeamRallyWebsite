@@ -52,4 +52,20 @@
     <priority>0.6</priority>
   </url>
 
+  <!-- Terms of use -->
+  <url>
+    <loc>https://teamrally.com/terms/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <!-- Privacy policy -->
+  <url>
+    <loc>https://teamrally.com/privacy/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
 </urlset>

@@ -1,4 +1,4 @@
-import { MapPin, Users, UsersRound, Calendar, Image, MessageSquare, ShoppingBag } from 'lucide-react';
+import { MapPin, Users, UsersRound, Image, MessageSquare, ShoppingBag } from 'lucide-react';
 
 export default function Features() {
   const features = [

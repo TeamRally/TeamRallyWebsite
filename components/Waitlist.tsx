@@ -286,7 +286,11 @@ export default function Waitlist({ isOpen, onClose }: WaitlistProps) {
         </form>
 
         <p className="text-sm text-white/80 mt-6 text-center">
-          No spam, ever. We respect your privacy.
+          No spam, ever. See our{' '}
+          <a href="/privacy/" target="_blank" className="underline">
+            privacy policy
+          </a>
+          .
         </p>
       </div>
     </div>
